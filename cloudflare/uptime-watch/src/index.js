@@ -1,15 +1,16 @@
-// uptime-watch: checks TelaLoom Care sites and the TelaLoom server from Cloudflare every minute,
-// so an outage of this VPS itself still reaches Andrew's phone (Pushover).
+// uptime-watch: checks TelaLoom monitored sites and the TelaLoom server from Cloudflare every
+// 5 minutes, so an outage of this VPS itself still reaches Andrew's phone (Pushover).
 //
-// Each minute the cron trigger asks one Durable Object to run:
+// Every 5 minutes the cron trigger asks one Durable Object to run:
 //  1. POST the server heartbeat. A 200 means the server is up, and tells it the worker is
-//     alive so it skips its own per-minute checks (see api/lib/outside-monitor.js).
+//     alive so it skips its own 5-minute checks (see api/lib/outside-monitor.js).
 //  2. GET the site list from the server. If that fails, use the last list it returned.
 //  3. Check every site; a failure is retried twice, 20s apart, so "down" = 3 failures in 40s.
-//  4. Push once for everything that went down and once for everything that came back.
+//  4. Push once for Care sites that went down/came back, and POST non-Care courtesy events back
+//     to /api/monitor/client-alerts so the API emails those clients directly.
 // Down/up state lives in Durable Object storage, written only when something changes.
 import { DurableObject } from 'cloudflare:workers';
-import { buildPushes, diff, judge, serverClient, sitesFrom } from './logic.js';
+import { buildClientEmailEvents, buildPushes, diff, judge, serverClient, sitesFrom } from './logic.js';
 
 const UA = 'TelaLoom-Uptime/1.0 (+https://telaloom.com/support.html)';
 const TIMEOUT_MS = 15000;
@@ -48,7 +49,7 @@ async function sendPush(env, p) {
     message: p.message.slice(0, 1024),
     priority: String(p.priority),
   });
-  if (p.priority === 2) { form.set('retry', '60'); form.set('expire', '10800'); }
+  if (p.priority === 2) { form.set('retry', '60'); form.set('expire', '7200'); }
   if (p.url) form.set('url', p.url);
   const res = await fetch('https://api.pushover.net/1/messages.json', { method: 'POST', body: form });
   if (!res.ok) console.log('uptime-watch: push failed', res.status, (await res.text()).slice(0, 200));
@@ -92,7 +93,21 @@ export class Watch extends DurableObject {
       await this.ctx.storage.put('state', next);
     }
     for (const p of buildPushes(wentDown, cameBack, new Date())) await sendPush(env, p);
-    return { checked: results.length, down: Object.keys(next).length, wentDown: wentDown.length, cameBack: cameBack.length };
+    const clientEvents = buildClientEmailEvents(wentDown, cameBack);
+    if (clientEvents.length) {
+      try {
+        const res = await fetch(`${base}/api/monitor/client-alerts`, {
+          method: 'POST',
+          headers: { ...auth, 'content-type': 'application/json', 'user-agent': UA },
+          body: JSON.stringify({ events: clientEvents }),
+          signal: AbortSignal.timeout(TIMEOUT_MS),
+        });
+        if (!res.ok) console.log('uptime-watch: client-alerts failed', res.status, (await res.text()).slice(0, 200));
+      } catch (err) {
+        console.log('uptime-watch: client-alerts exception', String(err));
+      }
+    }
+    return { checked: results.length, down: Object.keys(next).length, wentDown: wentDown.length, cameBack: cameBack.length, clientEmails: clientEvents.length };
   }
 
   async fetch() {

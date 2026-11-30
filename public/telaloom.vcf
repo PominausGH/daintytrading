@@ -1,0 +1,14 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Dainty;Andrew;;;
+FN:Andrew Dainty
+ORG:TelaLoom
+TITLE:Founder
+TEL;TYPE=CELL,VOICE:+61497800062
+EMAIL;TYPE=WORK,INTERNET:hello@telaloom.com
+URL;TYPE=WORK:https://telaloom.com
+URL;TYPE=OTHER:https://telaloom.com/card
+ADR;TYPE=WORK:;;;;;;Australia
+X-SOCIALPROFILE;TYPE=linkedin:https://www.linkedin.com/in/andrewdainty/
+NOTE:TelaLoom — Websites, Local SEO & GEO, and automation software for small businesses.
+END:VCARD

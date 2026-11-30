@@ -29,7 +29,7 @@ export function priorityFor(client, now = new Date()) {
 }
 
 export function sitesFrom(clients) {
-  return (clients || []).filter((c) => c.care).flatMap((c) =>
+  return (clients || []).filter((c) => c.care || c.courtesy).flatMap((c) =>
     (c.sites || []).map((s) => (typeof s === 'string' ? { url: s, expect: null, client: c } : { url: s.url, expect: s.expect || null, client: c }))
   ).filter((s) => s.url);
 }
@@ -72,23 +72,45 @@ export function diff(prev, results, nowMs) {
 }
 
 // One push per run, so a server outage taking several sites down is one alert, not five.
+// Pushover only notifies for Care sites (and the TelaLoom server itself); non-Care courtesy sites
+// are emailed directly by the API via buildClientEmailEvents().
 export function buildPushes(wentDown, cameBack, now = new Date()) {
+  const careDown = (wentDown || []).filter((r) => r.client && r.client.care);
+  const careBack = (cameBack || []).filter((r) => r.client && r.client.care);
   const pushes = [];
-  if (wentDown.length) {
-    const priority = Math.max(...wentDown.map((r) => priorityFor(r.client, now)));
+  if (careDown.length) {
+    const priority = Math.max(...careDown.map((r) => priorityFor(r.client, now)));
     pushes.push({
-      title: wentDown.length === 1 ? `DOWN: ${wentDown[0].name}` : `DOWN: ${wentDown.length} sites`,
-      message: wentDown.map((r) => `${r.name}: ${r.url} (${r.detail})`).join('\n') + '\n\nChecked 3 times over 40s from Cloudflare.',
+      title: careDown.length === 1 ? `DOWN: ${careDown[0].name}` : `DOWN: ${careDown.length} sites`,
+      message: careDown.map((r) => `${r.name}: ${r.url} (${r.detail})`).join('\n') + '\n\nChecked 3 times over 40s from Cloudflare.',
       priority,
-      url: wentDown[0].url,
+      url: careDown[0].url,
     });
   }
-  if (cameBack.length) {
+  if (careBack.length) {
     pushes.push({
-      title: cameBack.length === 1 ? `Back up: ${cameBack[0].name}` : `Back up: ${cameBack.length} sites`,
-      message: cameBack.map((r) => `${r.name}: back after ${r.mins} min`).join('\n'),
+      title: careBack.length === 1 ? `Back up: ${careBack[0].name}` : `Back up: ${careBack.length} sites`,
+      message: careBack.map((r) => `${r.name}: back after ${r.mins} min`).join('\n'),
       priority: 0,
     });
   }
   return pushes;
+}
+
+// Events for self-managed (non-Care) clients who get a best-effort automated email when their site
+// goes down or comes back up. The worker never sees client email addresses; it posts these URLs
+// back to /api/monitor/client-alerts and the API sends the email.
+export function buildClientEmailEvents(wentDown, cameBack) {
+  const events = [];
+  for (const r of wentDown || []) {
+    if (r.client && !r.client.care && r.client.courtesy) {
+      events.push({ type: 'down', url: r.url, detail: r.detail });
+    }
+  }
+  for (const r of cameBack || []) {
+    if (r.client && !r.client.care && r.client.courtesy) {
+      events.push({ type: 'up', url: r.url, mins: r.mins });
+    }
+  }
+  return events;
 }

@@ -9,7 +9,11 @@ const n = (v: number) => v.toLocaleString('en-AU');
 const faq = [
   {
     q: 'How fast do you reply?',
-    a: 'It depends on the plan. Normal requests: Care 2 business days, Monitor and Growth 1 business day, Scale the same business day. Urgent problems on a site with the Care plan (down, hacked, or forms and checkout broken) get a same-business-day reply, 4 business hours with Growth, and 3 hours between 7am and 10pm Sydney time, 7 days a week, with Scale. These are times to a first reply from a person, not times to a fix.',
+    a: 'It depends on the plan. Normal requests: Care 2 business days, Monitor and Growth 1 business day, Scale the same business day. Urgent problems on a site with the Care plan (down, hacked, or forms and checkout broken) get a reply within 6 business hours on Care (or Care + Monitor), within 4 business hours with Growth, and within 2 hours between 7am and 10pm Sydney time, 7 days a week, with Scale. These are times to a first reply from a person, not times to a fix.',
+  },
+  {
+    q: 'How does uptime monitoring work, and what if I am not on a Care plan?',
+    a: 'We check your live site every 5 minutes from outside our server, verifying both that the page responds and that expected page content is intact (catching blank or defaced pages), plus daily SSL certificate and domain expiry checks on Care. On Care, outage alerts come straight to us and we respond within your plan\'s urgent window (6 business hours on Care, 4 business hours with Growth, 2 hours with Scale). On sites we built without a Care plan, we can still keep the 5-minute check running as a best-effort courtesy and email you automatically if the site goes down so you can sort it out with your host yourself.',
   },
   {
     q: 'What happens if my website gets hacked?',
@@ -74,15 +78,16 @@ const jsonLd = [
           <h2>Response times</h2>
           <p>Business hours are 9am&ndash;5pm Sydney time, Monday to Friday, excluding NSW public holidays. A response means a person has read your request and told you what happens next. It&rsquo;s not a promise the fix is finished in that time, though small fixes often are.</p>
           <table class="rt-table">
-            <thead><tr><th>Plan</th><th>Normal request</th><th>Urgent (with Care)</th></tr></thead>
+            <thead><tr><th>Plan</th><th>Normal request</th><th>Urgent (with Care)</th><th>When the site goes down</th></tr></thead>
             <tbody>
-              <tr><td>Care</td><td>2 business days</td><td>Same business day</td></tr>
-              <tr><td>Monitor</td><td>1 business day</td><td>Same business day</td></tr>
-              <tr><td>Growth</td><td>1 business day</td><td>Within 4 business hours</td></tr>
-              <tr><td>Scale</td><td>Same business day</td><td>Within 3 hours, 7am&ndash;10pm Sydney time, 7 days</td></tr>
+              <tr><td>No plan (self-managed)</td><td>Best-effort</td><td>1 business day (if you email us)</td><td>Best-effort automated 5-min email alert straight to you so you can fix it yourself</td></tr>
+              <tr><td>Care / Care + Content</td><td>2 business days</td><td>Within 6 business hours</td><td>Alert comes to us; we triage site vs. host and help open host tickets</td></tr>
+              <tr><td>Monitor</td><td>1 business day</td><td>Within 6 business hours</td><td>Same as Care (when Care is active)</td></tr>
+              <tr><td>Growth</td><td>1 business day</td><td>Within 4 business hours</td><td>Same as Care, with priority triage (when Care is active)</td></tr>
+              <tr><td>Scale</td><td>Same business day</td><td>Within 2 hours, 7am&ndash;10pm Sydney time, 7 days</td><td>Same as Care, priority triage 7 days (when Care is active)</td></tr>
             </tbody>
           </table>
-          <p class="rt-note">Urgent response times apply to sites on the Care plan, because that&rsquo;s the plan where we look after the site itself. Monitor, Growth and Scale are SEO &amp; GEO plans. On those, the urgent column applies when Care is also active.</p>
+          <p class="rt-note">Urgent response times apply to sites on the Care plan, because that&rsquo;s the plan where we look after the site itself. Monitor, Growth and Scale are SEO &amp; GEO plans. On those, the urgent column applies when Care is also active. Automated downtime alerts for non-Care builds are a best-effort courtesy with no SLA.</p>
 
           <h3>What counts as urgent</h3>
           <ul>
@@ -102,8 +107,9 @@ const jsonLd = [
           <ul>
             <li><strong>Up to 60 minutes a month of page updates.</strong> Text edits, photo swaps, price changes, new testimonials, and broken-link fixes.</li>
             <li><strong>Schema and sitemap upkeep.</strong> Whenever we update your pages or publish a new article (on Care + Content), we keep your structured data, internal links and <code>sitemap.xml</code> in sync.</li>
-            <li><strong>Passive uptime and SSL monitoring.</strong> We monitor your live pages and SSL certificate expiry on your own hosting, so we usually hear the site is down before you do.</li>
+            <li><strong>5-minute uptime &amp; broken-page monitoring, plus daily SSL and domain checks.</strong> An external monitor checks your live site every 5 minutes (retrying before alerting to filter brief blips) and verifies expected page content is still there &mdash; catching blank or defaced pages, not just server errors. Daily checks also watch your SSL certificate and domain expiry. Alerts come straight to us so we usually know before you do, and we respond within your plan&rsquo;s urgent window (6h Care, 4h Growth, 2h Scale).</li>
           </ul>
+          <p><strong>Not on a Care plan?</strong> On sites we built that you self-manage, we can still keep the 5-minute uptime check running as a best-effort courtesy: if your site drops (or comes back up), our monitor emails you directly so you can check with your host and fix it yourself &mdash; or reply if you&rsquo;d like us to step in.</p>
           <p>Because your site runs on hosting in your own name, hosting availability, infrastructure security and backups remain between you and your hosting provider. We don&rsquo;t host client websites or keep separate copies of your site or your customers&rsquo; data.</p>
 
           <h2>If your site goes down or gets hacked</h2>
@@ -117,7 +123,7 @@ const jsonLd = [
             <li>a short written report: what happened, what we did, and what would stop it happening again</li>
           </ul>
           <div class="honest-note">
-            <strong>What it costs.</strong> For Care and Care + Content clients, incident recovery is a flat <Price item="incidentRecovery" symbol /> (with a same-business-day reply, or faster on Growth and Scale). Without a Care plan it&rsquo;s a flat <Price item="incidentRecoveryNoPlan" symbol />, with a reply within 1 business day. Both flat fees cover up to four hours of work. If the cleanup turns out bigger than that, we stop and quote the rest before going further.
+            <strong>What it costs.</strong> For Care and Care + Content clients, incident recovery is a flat <Price item="incidentRecovery" symbol /> (with an urgent reply within 6 business hours on Care, 4 business hours on Growth, or 2 hours on Scale). Without a Care plan it&rsquo;s a flat <Price item="incidentRecoveryNoPlan" symbol />, with a reply within 1 business day. Both flat fees cover up to four hours of work. If the cleanup turns out bigger than that, we stop and quote the rest before going further.
           </div>
 
           <h3>When it&rsquo;s your hosting company</h3>
@@ -137,9 +143,10 @@ const jsonLd = [
           <h4>At a glance</h4>
           <div class="label-row"><span>Ask for help</span><span>hello@telaloom.com</span></div>
           <div class="label-row"><span>Business hours</span><span>9&ndash;5 Sydney, Mon&ndash;Fri</span></div>
-          <div class="label-row"><span>Care reply</span><span>2 business days</span></div>
-          <div class="label-row"><span>Scale reply</span><span>Same business day</span></div>
-          <div class="label-row"><span>Urgent, Care + Scale</span><span>3h, 7am&ndash;10pm</span></div>
+          <div class="label-row"><span>Uptime checks</span><span>Every 5 mins</span></div>
+          <div class="label-row"><span>Care urgent reply</span><span>Within 6h (bus. hrs)</span></div>
+          <div class="label-row"><span>Growth urgent reply</span><span>Within 4h (bus. hrs)</span></div>
+          <div class="label-row"><span>Scale urgent reply</span><span>2h, 7am&ndash;10pm, 7d</span></div>
           <div class="label-row"><span>Hack cleanup, no plan</span><span><Price item="incidentRecoveryNoPlan" /></span></div>
           <a class="btn btn-primary" href="mailto:hello@telaloom.com?subject=URGENT%3A%20" data-umami-event="cta_click" data-umami-event-target="urgent_email" data-umami-event-source="support_sidecard">Report an urgent problem &rarr;</a>
           <a class="btn btn-ghost" href="/pricing.html#monthly">See the monthly plans</a>

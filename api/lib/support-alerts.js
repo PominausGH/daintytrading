@@ -1,14 +1,14 @@
 'use strict';
 // Who may wake Andrew up, and when. Mirrors the published response times on /support.html:
-//   - Care + Scale: urgent within 3 hours, 7am-10pm Sydney, 7 days  -> emergency push (priority 2)
-//   - Care (any other plan): urgent same business day / 4 business hours -> high push (priority 1)
+//   - Care + Scale: urgent within 2 hours, 7am-10pm Sydney, 7 days  -> emergency push (priority 2)
+//   - Care (or Care + Monitor/Growth): urgent within 6h / 4h business hours -> high push (priority 1)
 //     during business hours, normal push outside them
 //   - anyone else (unknown sender, no Care): normal push, never wakes anyone
 // Nothing is promised 10pm-7am, so nothing is an emergency then.
 //
 // Clients are listed in DATA_DIR/support-clients.json (not in git, see support-clients.example.json):
-//   { "clients": [ { "name": "...", "plan": "care|monitor|growth|scale", "care": true,
-//                    "emails": ["owner@client.com"], "domains": ["client.com"],
+//   { "clients": [ { "name": "...", "plan": "care|monitor|growth|scale|none", "care": true,
+//                    "uptimeEmail": true, "emails": ["owner@client.com"], "domains": ["client.com"],
 //                    "sites": [{ "url": "https://client.com/", "expect": "Client Pty Ltd" }] } ] }
 const fs = require('fs');
 const path = require('path');
@@ -77,4 +77,14 @@ function monitoredSites(clients) {
   ).filter((s) => s.url);
 }
 
-module.exports = { loadClients, clientsFile, priorityFor, findClientBySender, monitoredSites, inWakeHours, inBusinessHours, sydneyClock };
+// Non-Care build clients with an email on file get a best-effort automated downtime email
+// (unless uptimeEmail is explicitly false) so they can fix it themselves.
+function hasCourtesyEmail(client) {
+  return Boolean(client && !client.care && client.uptimeEmail !== false && Array.isArray(client.emails) && client.emails.length > 0);
+}
+
+function isMonitoredClient(client) {
+  return Boolean(client && (client.care || hasCourtesyEmail(client)));
+}
+
+module.exports = { loadClients, clientsFile, priorityFor, findClientBySender, monitoredSites, hasCourtesyEmail, isMonitoredClient, inWakeHours, inBusinessHours, sydneyClock };

@@ -7,6 +7,15 @@
       "emails": ["owner@exampleplumbing.com.au"],
       "domains": ["exampleplumbing.com.au"],
       "sites": [{ "url": "https://exampleplumbing.com.au/", "expect": "Example Plumbing" }]
+    },
+    {
+      "name": "Self-Managed Cafe",
+      "plan": "none",
+      "care": false,
+      "uptimeEmail": true,
+      "emails": ["owner@selfmanagedcafe.com.au"],
+      "domains": ["selfmanagedcafe.com.au"],
+      "sites": ["https://selfmanagedcafe.com.au/"]
     }
   ]
 }

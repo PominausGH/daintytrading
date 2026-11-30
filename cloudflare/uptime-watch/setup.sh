@@ -33,4 +33,4 @@ for k in MONITOR_SECRET PUSHOVER_APP_TOKEN PUSHOVER_USER_KEY; do
     | npx wrangler secret put "$k" >/dev/null 2>&1
   echo "set $k on the worker"
 done
-echo "done: uptime-watch runs every minute; check with: npx wrangler tail uptime-watch"
+echo "done: uptime-watch runs every 5 minutes; check with: npx wrangler tail uptime-watch"

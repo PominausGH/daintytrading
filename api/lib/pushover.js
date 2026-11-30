@@ -6,7 +6,7 @@
 
 const API_URL = 'https://api.pushover.net/1/messages.json';
 const RETRY_S = 60; // Pushover minimum is 30
-const EXPIRE_S = 3 * 60 * 60; // stop repeating after 3h (the Scale urgent promise)
+const EXPIRE_S = 2 * 60 * 60; // stop repeating after 2h (the Scale urgent promise)
 
 function credentials(env = process.env) {
   const token = env.PUSHOVER_APP_TOKEN || '';
