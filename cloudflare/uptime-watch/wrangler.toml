@@ -1,5 +1,6 @@
-# uptime-watch: checks TelaLoom Care sites + the TelaLoom server from Cloudflare every minute and
-# pushes to Pushover (how it works: header of src/index.js; handoff with the API's local monitor:
+# uptime-watch: checks TelaLoom monitored sites + the TelaLoom server from Cloudflare every 5 minutes
+# and pushes Care alerts to Pushover (plus triggers courtesy emails via the API for non-Care sites;
+# how it works: header of src/index.js; handoff with the API's local monitor:
 # api/lib/outside-monitor.js).
 #
 # Deploy only after the API has /api/monitor/* live and MONITOR_SECRET set in api/.env, otherwise
@@ -14,7 +15,7 @@ compatibility_date = "2026-09-01"
 workers_dev = false
 
 [triggers]
-crons = ["* * * * *"]
+crons = ["*/5 * * * *"]
 
 [[durable_objects.bindings]]
 name = "WATCH"

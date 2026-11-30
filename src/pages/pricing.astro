@@ -28,7 +28,7 @@ const jsonLd = [
       { '@type': 'Question', name: 'Is the published price final?', acceptedAnswer: { '@type': 'Answer', text: "Treat it as a guide. The free website check only sees what is publicly visible. After you sign on we do a deeper audit of the site itself, including the back end. If it shows the site needs more work than the guide price assumes, for example very old or unsupported software, we tell you what we found and what it changes, and you approve any new price in writing before we start. If nothing changes, the guide price stands." } },
       { '@type': 'Question', name: 'What if my job is smaller than a Setup?', acceptedAnswer: { '@type': 'Answer', text: `Book fix days at ${n(pricing.fixDay)} AUD a day. We estimate the days up front and you approve before we start. Once a job passes about three days, Setup at ${n(pricing.setupSingleTemplate)} AUD is the better value.` } },
       { '@type': 'Question', name: 'Do I need a monthly plan?', acceptedAnswer: { '@type': 'Answer', text: "Often not. Setup is a one-time audit-and-fix, and the monthly plans are optional. If there's nothing useful to do in a given month, we tell you." } },
-      { '@type': 'Question', name: 'What if my site goes down or gets hacked?', acceptedAnswer: { '@type': 'Answer', text: `Email hello@telaloom.com with URGENT in the subject. On the Care plan we reply the same business day (faster with Growth or Scale). Hands-on incident recovery or hack cleanup is a flat ${n(pricing.incidentRecovery)} AUD for Care clients and ${n(pricing.incidentRecoveryNoPlan)} AUD without a plan, covering up to four hours of work.` } },
+      { '@type': 'Question', name: 'What if my site goes down or gets hacked?', acceptedAnswer: { '@type': 'Answer', text: `We monitor sites every 5 minutes. On Care, outage alerts come to us and urgent issues get a reply within 6 business hours (4 business hours with Growth, 2 hours 7am–10pm Sydney 7 days with Scale). Without Care on a site we built, we can still send a best-effort automated email straight to you so you can fix it yourself, or email hello@telaloom.com with URGENT in the subject. Hands-on incident recovery or hack cleanup is a flat ${n(pricing.incidentRecovery)} AUD for Care clients and ${n(pricing.incidentRecoveryNoPlan)} AUD without a plan, covering up to four hours of work.` } },
       { '@type': 'Question', name: 'What currency will I be invoiced in?', acceptedAnswer: { '@type': 'Answer', text: 'Australian clients are invoiced in AUD and international clients in USD. UK clients can be invoiced in GBP.' } },
     ],
   },
@@ -110,12 +110,12 @@ const jsonLd = [
           </div>
 
           <h2 id="monthly">Monthly plans</h2>
-          <p>All optional, all cancel-anytime. Care keeps a site we built running. Monitor, Growth and Scale are about being found, and each one includes the one before it. Each plan has a published response time: Care 2 business days, Monitor and Growth 1 business day, Scale the same business day. <a href="/support.html">Support and response times &rarr;</a></p>
+          <p>All optional, all cancel-anytime. Care keeps a site we built running. Monitor, Growth and Scale are about being found, and each one includes the one before it. Each plan has published response times &mdash; normal requests: Care 2 business days, Monitor and Growth 1 business day, Scale the same business day; urgent site issues (with Care): within 6 business hours on Care, 4 business hours on Growth, and 2 hours (7am&ndash;10pm Sydney, 7 days) on Scale. <a href="/support.html">Monitoring &amp; response times &rarr;</a></p>
           <div class="plan-list">
             <div class="plan-row">
               <span class="plan-name"><a href="/services/content-and-care.html">Care</a></span>
               <span class="plan-price"><Price item="carePlan" suffix="/mo" /></span>
-              <span class="plan-what">Up to 60 minutes a month of small page changes (text edits, price updates, photo swaps, new testimonials), schema markup and <code>sitemap.xml</code> kept in sync, and passive uptime and SSL monitoring on your own hosting. No GST. Attached to every custom build by default; opt out if you&rsquo;d rather self-manage.</span>
+              <span class="plan-what">Up to 60 minutes a month of small page changes (text edits, price updates, photo swaps, new testimonials), schema markup and <code>sitemap.xml</code> kept in sync, and 5-minute uptime &amp; broken-page monitoring plus daily SSL and domain expiry alerts on your own hosting. No GST. Attached to every custom build by default; opt out if you&rsquo;d rather self-manage (self-managed builds can still get a best-effort automated downtime email to fix it yourself).</span>
             </div>
             <div class="plan-row">
               <span class="plan-name"><a href="/services/content-and-care.html">Care + Content</a></span>
@@ -176,7 +176,7 @@ const jsonLd = [
           </details>
           <details class="faq-item">
             <summary>What if my site goes down or gets hacked?</summary>
-            <p>Email hello@telaloom.com with URGENT in the subject. On the Care plan we reply the same business day (faster with Growth or Scale). Hands-on incident recovery or hack cleanup is a flat <Price item="incidentRecovery" symbol /> for Care clients and <Price item="incidentRecoveryNoPlan" symbol /> without a plan, covering up to four hours of work. Details on the <a href="/support.html">support page</a>.</p>
+            <p>We check monitored sites every 5 minutes. On Care, outage alerts come straight to us and urgent issues get a reply within 6 business hours (4 business hours with Growth, 2 hours 7am&ndash;10pm Sydney 7 days with Scale). Without Care on a site we built, we can still send a best-effort automated email straight to you so you can sort it out yourself &mdash; or email hello@telaloom.com with URGENT in the subject. Hands-on incident recovery or hack cleanup is a flat <Price item="incidentRecovery" symbol /> for Care clients and <Price item="incidentRecoveryNoPlan" symbol /> without a plan, covering up to four hours of work. Details on the <a href="/support.html">support page</a>.</p>
           </details>
           <details class="faq-item">
             <summary>What currency will I be invoiced in?</summary>

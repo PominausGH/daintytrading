@@ -61,7 +61,7 @@ function fakeFetch(responses) {
   };
 }
 
-test('monitor: alerts once after 3 failures, then once on recovery; skips non-Care', async () => {
+test('monitor: alerts once after consecutive failures, then once on recovery; skips non-Care without email', async () => {
   const responses = { 'https://scale.com/': { status: 200, body: '<h1>Scale Co</h1>' }, 'https://seo.com/': new Error('ECONNREFUSED') };
   const sent = [];
   const m = createMonitor({
@@ -126,5 +126,46 @@ test('pushover: no credentials means no request; emergency adds retry/expire', a
   });
   assert.strictEqual(form.get('priority'), '2');
   assert.strictEqual(form.get('retry'), '60');
-  assert.strictEqual(form.get('expire'), '10800');
+  assert.strictEqual(form.get('expire'), '7200');
+});
+
+test('monitor: non-Care client with email gets courtesy down/up emails and zero pushes', async () => {
+  const selfManaged = {
+    name: 'Self Co',
+    plan: 'none',
+    care: false,
+    emails: ['owner@selfco.com.au'],
+    sites: ['https://selfco.com.au/'],
+  };
+  const optedOut = {
+    name: 'Quiet Co',
+    plan: 'none',
+    care: false,
+    uptimeEmail: false,
+    emails: ['owner@quietco.com.au'],
+    sites: ['https://quietco.com.au/'],
+  };
+  const responses = {
+    'https://selfco.com.au/': { status: 503 },
+    'https://quietco.com.au/': { status: 503 },
+  };
+  const pushes = [];
+  const emails = [];
+  const m = createMonitor({
+    fetchImpl: fakeFetch(responses),
+    sendPush: async (p) => { pushes.push(p); return { ok: true }; },
+    sendEmail: async (e) => { emails.push(e); return { success: true }; },
+    loadClients: () => [selfManaged, optedOut],
+    now: () => TUE_10AM,
+  });
+  for (let i = 0; i < FAILS_TO_ALERT + 1; i++) await m.tick();
+  assert.strictEqual(pushes.length, 0, 'non-Care sites never push to Pushover');
+  assert.strictEqual(emails.length, 1);
+  assert.strictEqual(emails[0].to, 'owner@selfco.com.au');
+  assert.match(emails[0].subject, /appears to be down/);
+  assert.ok(!m.state.has('https://quietco.com.au/'), 'uptimeEmail: false skips monitoring');
+  responses['https://selfco.com.au/'] = { status: 200, body: 'ok' };
+  await m.tick();
+  assert.strictEqual(emails.length, 2);
+  assert.match(emails[1].subject, /^Back up:/);
 });
