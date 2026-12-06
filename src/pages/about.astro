@@ -45,12 +45,37 @@ const jsonLd = [
     </section>
 
     <div class="container" style="padding-top:0; padding-bottom:0;">
-      <div style="max-width:900px; margin:0 auto 48px;">
-        <picture>
-          <source srcset="/about-desk-v2.webp" type="image/webp" />
-          <img src="/about-desk-v2.jpg" alt="The TelaLoom studio — triple monitor setup with BrightPath and Claude Code open" width="1400" height="467" style="width:100%;display:block;border-radius:14px;border:1px solid var(--border);" loading="lazy" decoding="async" />
-        </picture>
-      </div>
+      <figure class="about-work">
+        <a class="about-work-shots" href="/projects/edwards-kirby-lawyers.html">
+          <div class="about-work-browser">
+            <div class="about-work-bar" aria-hidden="true"><span></span><span></span><span></span><em>Sydney Insolvency Law Firm</em></div>
+            <picture>
+              <source srcset="/screenshots/clients/eklawyers-preview-home.webp" type="image/webp" />
+              <img src="/screenshots/clients/eklawyers-preview-home.png" width="1280" height="800" alt="Website rebuild for a Sydney insolvency and business law firm, desktop view" loading="lazy" decoding="async" />
+            </picture>
+          </div>
+          <div class="about-work-phone" aria-hidden="true">
+            <picture>
+              <source srcset="/screenshots/clients/eklawyers-preview-mobile.webp" type="image/webp" />
+              <img src="/screenshots/clients/eklawyers-preview-mobile.png" width="390" height="844" alt="" loading="lazy" decoding="async" />
+            </picture>
+          </div>
+        </a>
+        <figcaption>Recent work: website rebuild and encrypted client portal for a Sydney insolvency law firm. <a href="/projects/edwards-kirby-lawyers.html">See the case study &rarr;</a></figcaption>
+      </figure>
+      <style>
+        .about-work { max-width:900px; margin:0 auto 48px; }
+        .about-work-shots { position:relative; display:block; padding:0 0 24px; text-decoration:none; }
+        .about-work-browser { width:86%; border:1px solid var(--border); border-radius:14px; overflow:hidden; background:var(--bg-card); box-shadow:0 18px 40px rgba(0,0,0,.18); }
+        .about-work-bar { display:flex; align-items:center; gap:6px; padding:10px 14px; border-bottom:1px solid var(--border); font-size:12px; color:var(--text-muted); }
+        .about-work-bar span { width:9px; height:9px; border-radius:50%; background:var(--border); }
+        .about-work-bar em { font-style:normal; margin-left:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .about-work-browser img { display:block; width:100%; height:auto; }
+        .about-work-phone { position:absolute; right:0; bottom:0; width:22%; border:6px solid #111; border-radius:22px; overflow:hidden; background:#111; box-shadow:0 18px 40px rgba(0,0,0,.28); }
+        .about-work-phone img { display:block; width:100%; height:auto; }
+        .about-work figcaption { margin-top:14px; font-size:14px; color:var(--text-dim); text-align:center; }
+        @media (max-width:560px) { .about-work-browser { width:100%; } .about-work-phone { width:28%; right:-4px; border-width:4px; border-radius:16px; } }
+      </style>
     </div>
 
     <div class="container">
